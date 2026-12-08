@@ -1,4 +1,4 @@
-# EXPERIMENT-05-SOIL-MOISTURE-SENSOR-INTERFACE-TO-IOT-DEVELOPMENT-BOARD
+# EXPERIMENT-05:SOIL MOISTURE SENSOR INTERFACE TO IOT DEVELOPMENT BOARD
 
 ## Aim: 
 
@@ -108,11 +108,64 @@ GND is the ground pin.
 
 ## STM 32 CUBE PROGRAM :
 
+```c
+#include "main.h"
+#include "stdio.h"
+
+uint16_t readValue;
+
+#if defined(__GNUC__)
+#define PUTCHAR_PROTOTYPE int __io_putchar(int ch)
+#endif
+
+ADC_HandleTypeDef hadc;
+UART_HandleTypeDef huart2;
+
+void SystemClock_Config(void);
+static void MX_GPIO_Init(void);
+static void MX_ADC_Init(void);
+static void MX_USART2_UART_Init(void);
+
+int main(void)
+{
+  HAL_Init();
+
+  SystemClock_Config();
+
+  MX_GPIO_Init();
+  MX_ADC_Init();
+  MX_USART2_UART_Init();
+
+  while (1)
+  {
+    HAL_ADC_Start(&hadc);
+    HAL_ADC_PollForConversion(&hadc, HAL_MAX_DELAY);
+    readValue = HAL_ADC_GetValue(&hadc);
+
+    printf("Read value : %d\n", readValue);
+
+    uint32_t soilmoist_Percentage = 100 - (readValue / 40.96);
+    printf("Soil moisture : %ld %%\n", soilmoist_Percentage);
+
+    HAL_Delay(2000);
+  }
+}
+
+PUTCHAR_PROTOTYPE
+{
+    HAL_UART_Transmit(&huart2, (uint8_t *)&ch, 1, 0xFFFF);
+    return ch;
+}
+```
+
+## OUTPUT:
+
+<img width="1600" height="739" alt="f5f02c7f-a001-48fe-9e74-02d09de232d4" src="https://github.com/user-attachments/assets/2096f9d8-d6f0-4a60-a844-2fdce2e3e78f" />
 
 
-## Output screen shots on serial monitor   :
- 
- 
+<img width="1600" height="739" alt="662cc1da-5cc7-477c-9737-39d005d2b570" src="https://github.com/user-attachments/assets/b8c30249-9f0c-465b-8e24-1196e41036c8" />
+
+
  
  
 ## Result :
